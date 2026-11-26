@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
 import "./globals.css";
-import ClientLayout from "@/components/layout/ClientLayout";
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+import ClientLayout from "@/components/ui/layout/ClientLayout";
 
 export const metadata: Metadata = {
   title: "Manajemen Siswa",
-  description: "Aplikasi manajemen siswa untuk kelas industri",
+  description: "Aplikasi Manajemen Siswa",
 };
 
 export default function RootLayout({
@@ -20,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.variable} antialiased`}>
+    <html lang="id">
+      <body>
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

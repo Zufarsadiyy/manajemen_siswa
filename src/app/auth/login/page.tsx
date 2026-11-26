@@ -1,129 +1,105 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { User, Mail, Lock, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
   const router = useRouter();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = event.target;
-    setFormData({ ...formData, [name]: value });
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    setLoading(true);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-    if (!formData.email || !formData.password) {
-      alert("Please fill in your email and password.");
-      return;
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setMessage({ text: data.message || "Login berhasil!", isError: false });
+        setTimeout(() => router.push("/dashboard"), 1000);
+      } else {
+        setMessage({ text: data.message || "Email atau password salah!", isError: true });
+      }
+    } catch {
+      setMessage({ text: "Gagal terhubung ke server!", isError: true });
+    } finally {
+      setLoading(false);
     }
-
-    console.log("Form submitted:", formData);
-    router.push("/dashboard");
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center overflow-y-auto bg-gradient-to-br from-blue-50 via-white to-blue-100 p-4">
-      <div className="w-full max-w-md">
-        <div className="relative overflow-hidden rounded-2xl border border-blue-100 bg-white/80 p-8 shadow-xl backdrop-blur-sm">
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/5 to-blue-600/10" />
-          <div className="relative z-10">
-            <div className="mb-6 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/5 to-blue-600/100 shadow-lg">
-                <User className="h-8 w-8 text-white" />
-              </div>
-              <h1 className="mb-2 text-3xl font-bold text-gray-800">
-                Welcome Back
-              </h1>
-              <p className="text-gray-600">Sign in to your account</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-gray-700"
-                  htmlFor="email"
-                >
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="Your email address"
-                    className="w-full rounded-xl border border-gray-200 bg-white/70 py-3 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium text-gray-700"
-                  htmlFor="password"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    placeholder="Your password"
-                    className="w-full rounded-xl border border-gray-200 bg-white/70 py-3 pl-10 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5" />
-                    ) : (
-                      <Eye className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 py-3 font-medium text-white shadow-lg transition hover:from-blue-600 hover:to-blue-700"
-              >
-                Login
-              </button>
-
-              <div className="text-center">
-                <p className="text-sm text-gray-600">
-                  Already have an account?{" "}
-                  <a
-                    href="/auth/login"
-                    className="text-blue-600 hover:underline"
-                  >
-                    Login
-                  </a>
-                </p>
-              </div>
-            </form>
+    <main className="auth-stage relative min-h-screen flex items-center justify-center overflow-hidden bg-[#eef4fc] p-4">
+      <div className="auth-card w-full max-w-[380px] bg-[#f8fafc]/90 backdrop-blur-md rounded-2xl shadow-xl shadow-blue-900/5 p-8 border border-white">
+        <div className="flex flex-col items-center mb-6">
+          <div className="w-13 h-13 p-3 bg-[#1d6bf3] text-white rounded-full flex items-center justify-center mb-3 shadow-md shadow-blue-400/40">
+            <User className="w-6 h-6 stroke-[2.5]" />
           </div>
+          <h1 className="text-2xl font-bold text-gray-800">Welcome Back</h1>
+          <p className="text-xs text-gray-500 mt-1">Sign in to your account</p>
         </div>
+
+        {message && (
+          <div className={`mb-4 p-2.5 rounded-xl text-center text-xs font-medium ${message.isError ? "bg-red-100 text-red-600 border border-red-200" : "bg-emerald-100 text-emerald-600 border border-emerald-200"}`}>
+            {message.text}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="email"
+                placeholder="Your email address"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="w-full text-xs pl-10 pr-4 py-3 bg-[#f3f6fa] border border-gray-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-700 placeholder:text-gray-400 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Password</label>
+            <div className="relative">
+              <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Your password"
+                required
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="w-full text-xs pl-10 pr-10 py-3 bg-[#f3f6fa] border border-gray-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-700 placeholder:text-gray-400 transition"
+              />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" disabled={loading} className="w-full py-3 bg-[#1d6bf3] hover:bg-blue-600 disabled:bg-blue-300 text-white font-semibold text-xs rounded-xl shadow-md shadow-blue-500/30 transition duration-200 mt-2">
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-[11px] text-gray-500">
+          Don't have an account?{" "}
+          <Link href="/auth/register" className="text-[#3b82f6] font-semibold hover:underline">Register</Link>
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

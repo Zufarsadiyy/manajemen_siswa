@@ -1,27 +1,21 @@
-"use client"
+import * as React from "react";
 
-import * as React from "react"
-import { cn } from "cn"
-import { Separator as SeparatorPrimitive } from "radix-ui"
-
-function Separator({
-  className,
-  orientation = "horizontal",
-  decorative = true,
-  ...props
-}: React.ComponentProps<typeof SeparatorPrimitive.Root>) {
-  return (
-    <SeparatorPrimitive.Root
-      data-slot="separator"
-      decorative={decorative}
-      orientation={orientation}
-      className={cn(
-        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
-        className
-      )}
-      {...props}
-    />
-  )
+interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
+  orientation?: "horizontal" | "vertical";
 }
 
-export { Separator }
+function Separator({ className = "", orientation = "horizontal", ...props }: SeparatorProps) {
+  return (
+    <div
+      role="separator"
+      className={
+        orientation === "horizontal"
+          ? `h-px w-full bg-gray-200 ${className}`
+          : `w-px h-full bg-gray-200 ${className}`
+      }
+      {...props}
+    />
+  );
+}
+
+export { Separator };
