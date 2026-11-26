@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --radius: 0.75rem;
   color-scheme: light;
 }
 
@@ -191,6 +192,8 @@ body {
 .auth-card {
   position: relative;
   z-index: 1;
+  overflow: hidden;
+  border-radius: 1rem;
   animation: auth-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: box-shadow 300ms ease, transform 300ms ease;
 }
@@ -200,7 +203,7 @@ body {
   box-shadow: 0 28px 70px rgb(30 64 175 / 13%);
 }
 
-.auth-card .lucide-user {
+.auth-avatar .lucide-user {
   animation: icon-bob 3.6s ease-in-out 700ms infinite;
 }
 
