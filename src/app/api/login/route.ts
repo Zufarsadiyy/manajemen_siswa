@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: "Login berhasil!",
       user: {
@@ -33,6 +33,16 @@ export async function POST(request: Request) {
         email: user.email,
       },
     });
+
+    response.cookies.set("ms_auth", "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+
+    return response;
   } catch {
     return NextResponse.json(
       { success: false, message: "Data login tidak valid." },

@@ -10,8 +10,10 @@ interface TopbarProps {
 export default function Topbar({ onMenuClick }: TopbarProps) {
   const router = useRouter();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/logout", { method: "POST" });
     router.push("/auth/login");
+    router.refresh();
   };
 
   return (
